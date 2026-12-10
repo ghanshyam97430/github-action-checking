@@ -264,9 +264,34 @@ def main():
                 "&per_page=100"
                 f"&page={page}"
             )
-        except Exception:
-            print("ERROR: Unable to retrieve repository list.")
+        
+        except urllib.error.HTTPError as error:
+            print(
+                f"GitHub API HTTP Error: {error.code}"
+            )
+
+            if error.code == 401:
+                print("Token invalid, expired, or revoked.")
+            elif error.code == 403:
+                print(
+                    "Permission denied, organization approval "
+                    "required, or API rate limit reached."
+                )
+            elif error.code == 404:
+                print("API endpoint or resource not found.")
+            else:
+                print("Check GitHub API access and token permissions.")
+
             sys.exit(1)
+
+        except urllib.error.URLError:
+            print("Network error: GitHub API could not be reached.")
+            sys.exit(1)
+
+        except Exception as error:
+            print("Unexpected error:", type(error).__name__)
+            sys.exit(1)
+
 
         if not repos:
             break
